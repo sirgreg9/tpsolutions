@@ -52,7 +52,7 @@ function Shop() {
         <ul className="space-y-1">
           <li>
             <button
-              onClick={() => { navigate({ search: (p) => ({ ...p, cat: "" }) }); setDrawer(false); }}
+              onClick={() => { navigate({ search: (p: Search) => ({ ...p, cat: "" }) }); setDrawer(false); }}
               className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${!cat ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
             >
               <span>All Products</span><span className="text-xs opacity-70">{products.length}</span>
@@ -61,7 +61,7 @@ function Shop() {
           {categories.map((c) => (
             <li key={c.slug}>
               <button
-                onClick={() => { navigate({ search: (p) => ({ ...p, cat: c.slug }) }); setDrawer(false); }}
+                onClick={() => { navigate({ search: (p: Search) => ({ ...p, cat: c.slug }) }); setDrawer(false); }}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${cat === c.slug ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
               >
                 <span className="line-clamp-1">{titleCase(c.name)}</span>
@@ -98,7 +98,7 @@ function Shop() {
             </button>
             <select
               value={sort}
-              onChange={(e) => navigate({ search: (p) => ({ ...p, sort: e.target.value }) })}
+              onChange={(e) => navigate({ search: (p: Search) => ({ ...p, sort: e.target.value }) })}
               className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold"
             >
               <option value="popular">Most Popular</option>
