@@ -54,6 +54,8 @@ export function SiteHeader() {
 
         <nav className="ml-auto hidden items-center gap-6 md:flex">
           {navItem("/shop", "Shop")}
+          {navItem("/bulk-orders", "Bulk Orders")}
+          {navItem("/services", "Services")}
           {navItem("/about", "About")}
           {navItem("/contact", "Contact")}
           {navItem("/faqs", "FAQs")}
@@ -100,6 +102,8 @@ export function SiteHeader() {
             {[
               ["/", "Home"],
               ["/shop", "Shop"],
+              ["/bulk-orders", "Bulk Orders"],
+              ["/services", "Technical Services"],
               ["/about", "About"],
               ["/contact", "Contact"],
               ["/faqs", "FAQs"],

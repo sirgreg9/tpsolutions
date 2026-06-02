@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Cpu, BatteryFull, Radio, Wrench, Zap, ShieldCheck, Truck, Headset, MessageCircle, Star } from "lucide-react";
+import { ArrowRight, Cpu, BatteryFull, Radio, Wrench, Zap, ShieldCheck, Truck, Headset, MessageCircle, Star, Package } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { bestSellers, categories, slugify } from "@/lib/products";
 import { waLink } from "@/lib/cart";
@@ -53,7 +53,7 @@ function Index() {
               Trusted by 5,000+ Nigerian builders
             </span>
             <h1 className="text-4xl font-black leading-tight tracking-tight md:text-6xl">
-              Electronic Components <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Made Easy</span> in Nigeria.
+              Powering Your Devices with <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Reliable Components</span>.
             </h1>
             <p className="mt-4 max-w-lg text-base text-primary-foreground/80 md:text-lg">
               Arduino boards, sensors, lithium batteries, BMS, resistors, repair tools & more — original parts delivered fast across Lagos & nationwide.
@@ -63,16 +63,14 @@ function Index() {
                 to="/shop"
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--gradient-accent)] px-6 py-3 text-sm font-bold text-primary shadow-lg transition-transform hover:scale-105"
               >
-                Shop Now <ArrowRight className="h-4 w-4" />
+                Shop Products <ArrowRight className="h-4 w-4" />
               </Link>
-              <a
-                href={waLink("Hi EmacJr, I'd like to place an order.")}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/bulk-orders"
                 className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold backdrop-blur hover:bg-white/10"
               >
-                <MessageCircle className="h-4 w-4" /> WhatsApp Order
-              </a>
+                <Package className="h-4 w-4" /> Bulk Orders
+              </Link>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-foreground/70">
               <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-accent" /> Original parts</span>

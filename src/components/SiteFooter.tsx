@@ -22,6 +22,8 @@ export function SiteFooter() {
           <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-accent">Shop</h4>
           <ul className="space-y-2 text-sm text-primary-foreground/80">
             <li><Link to="/shop">All Products</Link></li>
+            <li><Link to="/bulk-orders">Bulk Orders</Link></li>
+            <li><Link to="/services">Technical Services</Link></li>
             <li><Link to="/about">About Us</Link></li>
             <li><Link to="/contact">Contact</Link></li>
             <li><Link to="/faqs">FAQs</Link></li>
