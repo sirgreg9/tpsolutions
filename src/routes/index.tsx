@@ -48,28 +48,28 @@ function Index() {
         }} />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div className="flex flex-col justify-center">
-            <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+            <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-accent shadow-[0_0_20px_oklch(0.86_0.22_135/0.25)]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-accent shadow-[0_0_8px_oklch(0.86_0.22_135)]" />
               Trusted by 5,000+ Nigerian builders
             </span>
-            <h1 className="text-4xl font-black leading-tight tracking-tight md:text-6xl">
-              Powering Your Devices with <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Reliable Components</span>.
+            <h1 className="text-5xl font-black leading-[1.05] tracking-tight md:text-7xl drop-shadow-[0_4px_20px_oklch(0.18_0.04_255/0.4)]">
+              Powering Your Devices with <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent drop-shadow-[0_2px_12px_oklch(0.86_0.22_135/0.35)]">Reliable Components</span>.
             </h1>
-            <p className="mt-4 max-w-lg text-base text-primary-foreground/80 md:text-lg">
+            <p className="mt-5 max-w-lg text-lg text-primary-foreground/90 md:text-xl drop-shadow-[0_2px_8px_oklch(0.18_0.04_255/0.3)]">
               Arduino boards, sensors, lithium batteries, BMS, resistors, repair tools & more — original parts delivered fast across Lagos & nationwide.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-4">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--gradient-accent)] px-6 py-3 text-sm font-bold text-primary shadow-lg transition-transform hover:scale-105"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[var(--gradient-accent)] px-8 py-4 text-base font-bold text-primary shadow-[0_8px_30px_oklch(0.86_0.22_135/0.35)] transition-transform hover:scale-105"
               >
-                Shop Products <ArrowRight className="h-4 w-4" />
+                Shop Products <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
                 to="/bulk-orders"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold backdrop-blur hover:bg-white/10"
+                className="inline-flex items-center gap-2.5 rounded-full border-2 border-white/30 bg-white/10 px-8 py-4 text-base font-bold text-primary-foreground backdrop-blur shadow-[0_4px_20px_oklch(0_0_0/0.15)] transition-all hover:bg-white/20 hover:border-white/50 hover:scale-105"
               >
-                <Package className="h-4 w-4" /> Bulk Orders
+                <Package className="h-5 w-5" /> Bulk Orders
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-primary-foreground/70">
