@@ -84,11 +84,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "EmacJr Electronics — Components, Batteries & Modules in Nigeria" },
       { name: "description", content: "Buy original electronic components, lithium batteries, BMS, sensors, Arduino & DIY tools in Nigeria. Fast Lagos delivery. WhatsApp ordering." },
       { name: "author", content: "EmacJr Electronics" },
-      { property: "og:title", content: "EmacJr Electronics — Components in Nigeria" },
-      { property: "og:description", content: "Original components, batteries, BMS, sensors, Arduino & DIY tools. Fast Lagos delivery." },
+      { property: "og:title", content: "EmacJr Electronics — Components, Batteries & Modules in Nigeria" },
+      { property: "og:description", content: "Buy original electronic components, lithium batteries, BMS, sensors, Arduino & DIY tools in Nigeria. Fast Lagos delivery. WhatsApp ordering." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "EmacJr Electronics — Components, Batteries & Modules in Nigeria" },
+      { name: "twitter:description", content: "Buy original electronic components, lithium batteries, BMS, sensors, Arduino & DIY tools in Nigeria. Fast Lagos delivery. WhatsApp ordering." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b3bfb5de-aea6-41ec-b763-bf7f6413e33f/id-preview-8aed28a7--c5448966-fc99-4aee-bfff-bda514b95c19.lovable.app-1780398391910.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b3bfb5de-aea6-41ec-b763-bf7f6413e33f/id-preview-8aed28a7--c5448966-fc99-4aee-bfff-bda514b95c19.lovable.app-1780398391910.png" },
     ],
     links: [
       {
