@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Package, BadgePercent, Handshake, MessageCircle, CheckCircle2, Truck, ShieldCheck } from "lucide-react";
 import { waLink } from "@/lib/cart";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/bulk-orders")({
   head: () => ({
@@ -20,8 +22,14 @@ function BulkOrders() {
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const { error } = await supabase.from("inquiries").insert({
+      type: "bulk", full_name: form.name, business: form.business, phone: form.phone,
+      email: form.email, product: form.product, quantity: form.qty, message: form.notes,
+    });
+    if (error) toast.error(error.message);
+    else toast.success("Inquiry sent!");
     const msg = [
       "*Bulk Order Inquiry*",
       `Name: ${form.name}`,
