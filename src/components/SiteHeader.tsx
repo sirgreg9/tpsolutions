@@ -1,10 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, ShoppingCart, Menu, X, Zap } from "lucide-react";
+import { Search, ShoppingCart, Menu, X, Zap, User } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useAuth } from "@/lib/auth";
 
 export function SiteHeader() {
   const { count } = useCart();
+  const { user, isStaff } = useAuth();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const navigate = useNavigate();
@@ -72,6 +74,15 @@ export function SiteHeader() {
               {count}
             </span>
           )}
+        </Link>
+
+        <Link
+          to={user ? (isStaff ? "/admin" : "/account") as never : "/auth"}
+          className="hidden h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/15 md:grid"
+          aria-label="Account"
+          title={user ? (isStaff ? "Admin" : "Account") : "Sign in"}
+        >
+          <User className="h-5 w-5" />
         </Link>
 
         <button

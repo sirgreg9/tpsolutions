@@ -1,6 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, MessageCircle, ShoppingBag } from "lucide-react";
 import { formatNaira, useCart, waLink } from "@/lib/cart";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Cart — EmacJr Electronics" }] }),
@@ -9,6 +13,9 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { items, setQty, remove, total, clear } = useCart();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   if (items.length === 0) {
     return (
@@ -26,6 +33,44 @@ function CartPage() {
   const waMsg = `Hi EmacJr, I'd like to order:\n\n${items
     .map((i) => `• ${i.title} × ${i.qty} = ${formatNaira(i.qty * i.price)}`)
     .join("\n")}\n\nTotal: ${formatNaira(total)}`;
+
+  async function checkout() {
+    if (!name.trim() || !phone.trim()) {
+      window.open(waLink(waMsg), "_blank");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { data: existing } = await supabase.from("customers").select("id, total_orders, total_spent").eq("phone", phone).maybeSingle();
+      let customerId = existing?.id as string | undefined;
+      if (!customerId) {
+        const { data: ins } = await supabase.from("customers").insert({ full_name: name, phone }).select("id").single();
+        customerId = ins?.id;
+      }
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data: order } = await supabase.from("orders").insert({
+        customer_id: customerId, user_id: user?.id ?? null, total, status: "whatsapp_sent", channel: "whatsapp",
+      }).select("id").single();
+      if (order) {
+        await supabase.from("order_items").insert(items.map((i) => ({
+          order_id: order.id, legacy_product_id: i.id, title: i.title,
+          unit_price: i.price, quantity: i.qty, subtotal: i.price * i.qty,
+        })));
+      }
+      if (existing) {
+        await supabase.from("customers").update({
+          total_orders: (existing.total_orders ?? 0) + 1,
+          total_spent: Number(existing.total_spent ?? 0) + total,
+          full_name: name,
+        }).eq("id", existing.id);
+      } else if (customerId) {
+        await supabase.from("customers").update({ total_orders: 1, total_spent: total }).eq("id", customerId);
+      }
+    } catch (e) { console.error(e); }
+    setSubmitting(false);
+    window.open(waLink(waMsg), "_blank");
+    clear();
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -62,14 +107,17 @@ function CartPage() {
           <div className="mt-4 flex justify-between border-t border-border pt-4 text-base font-extrabold">
             <span>Total</span><span className="text-primary">{formatNaira(total)}</span>
           </div>
-          <a
-            href={waLink(waMsg)}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--whatsapp)] px-5 py-3 text-sm font-bold text-white shadow-md"
-          >
-            <MessageCircle className="h-4 w-4" /> Checkout via WhatsApp
-          </a>
+          <div className="mt-5 space-y-3">
+            <div><Label className="text-xs">Your name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" /></div>
+            <div><Label className="text-xs">Phone (WhatsApp)</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234..." /></div>
+            <button
+              onClick={checkout}
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--whatsapp)] px-5 py-3 text-sm font-bold text-white shadow-md disabled:opacity-60"
+            >
+              <MessageCircle className="h-4 w-4" /> {submitting ? "Saving…" : "Checkout via WhatsApp"}
+            </button>
+          </div>
           <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-destructive">Clear cart</button>
         </aside>
       </div>
