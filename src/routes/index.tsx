@@ -50,7 +50,7 @@ function Index() {
           <div className="flex flex-col justify-center">
             <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              Trusted by 5,000+ Nigerian builders
+              Serving Lagos engineers since 2024
             </span>
             <h1 className="text-4xl font-black leading-tight tracking-tight md:text-6xl">
               Powering Your Devices with <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Reliable Components</span>.
