@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, Pencil } from "lucide-react";
+import { Plus, Search, Pencil, Download } from "lucide-react";
 import { toast } from "sonner";
+import productsSeed from "@/data/products.json";
+import { slugify } from "@/lib/products";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
   component: ProductsAdmin,
@@ -39,6 +41,49 @@ function ProductsAdmin() {
     nav({ to: "/admin/products/$id" as never, params: { id: data.id } as never });
   }
 
+  const [importing, setImporting] = useState(false);
+  async function importFromJson() {
+    if (!confirm(`Import ${(productsSeed as any[]).length} products from the catalog? Existing imports will be updated.`)) return;
+    setImporting(true);
+    try {
+      const seed = productsSeed as any[];
+      const catNames = Array.from(new Set(seed.map((p) => p.category).filter(Boolean)));
+      const catRows = catNames.map((name) => ({ name, slug: slugify(name) }));
+      const { error: catErr } = await supabase.from("categories").upsert(catRows, { onConflict: "name" });
+      if (catErr) throw catErr;
+      const { data: cats } = await supabase.from("categories").select("id, name");
+      const catMap = new Map((cats ?? []).map((c: any) => [c.name, c.id]));
+
+      const batchSize = 50;
+      let done = 0;
+      for (let i = 0; i < seed.length; i += batchSize) {
+        const batch = seed.slice(i, i + batchSize).map((p) => ({
+          legacy_id: p.id,
+          title: p.title,
+          slug: `${slugify(p.title)}-${p.id}`.slice(0, 200),
+          description: p.description ?? null,
+          price: p.price ?? 0,
+          condition: p.condition ?? null,
+          location: p.location ?? null,
+          primary_image: p.image ?? null,
+          category_id: catMap.get(p.category) ?? null,
+          status: "active",
+          stock: 1,
+        }));
+        const { error } = await supabase.from("products").upsert(batch, { onConflict: "legacy_id" });
+        if (error) throw error;
+        done += batch.length;
+        toast.message(`Imported ${done} / ${seed.length}…`);
+      }
+      toast.success(`Imported ${seed.length} products`);
+      await load();
+    } catch (e: any) {
+      toast.error(e.message ?? "Import failed");
+    } finally {
+      setImporting(false);
+    }
+  }
+
   const filtered = items.filter((p) => p.title.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -48,7 +93,12 @@ function ProductsAdmin() {
           <h1 className="text-2xl font-extrabold">Products</h1>
           <p className="text-sm text-muted-foreground">{items.length} in database</p>
         </div>
-        <Button onClick={newProduct}><Plus className="mr-2 h-4 w-4" /> New product</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={importFromJson} disabled={importing}>
+            <Download className="mr-2 h-4 w-4" /> {importing ? "Importing…" : "Import catalog"}
+          </Button>
+          <Button onClick={newProduct}><Plus className="mr-2 h-4 w-4" /> New product</Button>
+        </div>
       </div>
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
