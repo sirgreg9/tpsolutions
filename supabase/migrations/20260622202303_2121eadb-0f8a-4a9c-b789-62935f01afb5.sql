@@ -1,0 +1,1 @@
+ALTER TABLE public.products ADD CONSTRAINT products_legacy_id_key UNIQUE (legacy_id);
