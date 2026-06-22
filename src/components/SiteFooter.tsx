@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle, MapPin, Phone, Mail, Zap } from "lucide-react";
-import { WHATSAPP_NUMBER, waLink } from "@/lib/cart";
+import { WHATSAPP_NUMBER, STORE_PHONE, STORE_EMAIL, STORE_ADDRESS, waLink } from "@/lib/cart";
 
 export function SiteFooter() {
   return (
@@ -33,9 +33,9 @@ export function SiteFooter() {
         <div>
           <h4 className="mb-3 text-sm font-semibold uppercase tracking-wider text-accent">Reach Us</h4>
           <ul className="space-y-2 text-sm text-primary-foreground/80">
-            <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-accent" /> Mushin, Lagos, Nigeria</li>
-            <li className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 text-accent" /> +234 800 000 0000</li>
-            <li className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 text-accent" /> hello@emacjr.ng</li>
+            <li className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-accent" /> {STORE_ADDRESS}</li>
+            <li className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 text-accent" /> {STORE_PHONE}</li>
+            <li className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 text-accent" /> {STORE_EMAIL}</li>
           </ul>
         </div>
 

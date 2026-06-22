@@ -49,7 +49,11 @@ export function useCart() {
   return c;
 }
 
-export const WHATSAPP_NUMBER = "2348000000000"; // EmacJr WhatsApp (replace with real number)
+export const WHATSAPP_NUMBER = "2349134289941";
+export const STORE_PHONE = "09034289941";
+export const STORE_EMAIL = "techpriority.com.ng@gmail.com";
+export const STORE_ADDRESS = "131 Agege Motor Road, Idi-Oro Mushin, Lagos, NG";
+export const STORE_HOURS = "Mon–Sat · 10am – 6pm";
 
 export function formatNaira(n: number) {
   return "₦" + n.toLocaleString("en-NG");
