@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { LayoutDashboard, Package, Users, ShoppingCart, Inbox, UserCog, LogOut, Cpu, Store } from "lucide-react";
+import { LayoutDashboard, Package, Users, ShoppingCart, Inbox, UserCog, LogOut, Cpu, Store, Settings } from "lucide-react";
 import { useAuth, signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
@@ -28,6 +28,7 @@ function AdminLayout() {
     { to: "/admin/orders", label: "Orders", icon: ShoppingCart },
     { to: "/admin/inquiries", label: "Inquiries", icon: Inbox },
     ...(isAdmin ? [{ to: "/admin/staff", label: "Staff", icon: UserCog }] : []),
+    ...(isAdmin ? [{ to: "/admin/settings", label: "Site settings", icon: Settings }] : []),
   ];
 
   return (
