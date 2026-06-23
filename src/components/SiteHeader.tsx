@@ -3,10 +3,12 @@ import { Search, ShoppingCart, Menu, X, Zap, User } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useAuth } from "@/lib/auth";
+import { useSettings } from "@/lib/settings";
 
 export function SiteHeader() {
   const { count } = useCart();
   const { user, isStaff } = useAuth();
+  const { branding } = useSettings();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const navigate = useNavigate();
@@ -38,7 +40,7 @@ export function SiteHeader() {
             <Zap className="h-5 w-5" strokeWidth={2.5} />
           </span>
           <span className="text-lg">
-            EmacJr<span className="text-accent">.</span>
+            {branding.site_name}<span className="text-accent">.</span>
           </span>
         </Link>
 

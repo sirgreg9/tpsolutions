@@ -4,6 +4,8 @@ import { ArrowRight, Cpu, BatteryFull, Radio, Wrench, Zap, ShieldCheck, Truck, H
 import { ProductCard } from "@/components/ProductCard";
 import { bestSellers, categories, slugify } from "@/lib/products";
 import { waLink } from "@/lib/cart";
+import { useSettings } from "@/lib/settings";
+import { products as allProducts } from "@/lib/products";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,8 +31,16 @@ const CATEGORY_ICONS: Record<string, typeof Cpu> = {
 };
 
 function Index() {
-  const sellers = bestSellers(8);
+  const { branding, homepage } = useSettings();
+  const featured = homepage.bestseller_ids
+    .map((id) => allProducts.find((p) => p.id === id))
+    .filter(Boolean) as ReturnType<typeof bestSellers>;
+  const sellers = featured.length > 0 ? featured.slice(0, 8) : bestSellers(8);
   const topCats = categories.slice(0, 8);
+  const heroImages = homepage.hero_images.length > 0
+    ? homepage.hero_images.slice(0, 5)
+    : sellers.slice(0, 5).map((p) => p.image);
+  const customCollections = homepage.collections;
 
   return (
     <div>
@@ -50,7 +60,7 @@ function Index() {
           <div className="flex flex-col justify-center">
             <span className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              Serving Lagos engineers since 2024
+              {branding.tagline}
             </span>
             <h1 className="text-4xl font-black leading-tight tracking-tight md:text-6xl">
               Powering Your Devices with <span className="bg-[var(--gradient-accent)] bg-clip-text text-transparent">Reliable Components</span>.
@@ -61,7 +71,7 @@ function Index() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--gradient-accent)] px-6 py-3 text-sm font-bold text-primary shadow-lg transition-transform hover:scale-105"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--whatsapp)] px-7 py-3.5 text-sm font-bold text-white shadow-lg ring-2 ring-white/30 transition-transform hover:scale-105"
               >
                 Shop Products <ArrowRight className="h-4 w-4" />
               </Link>
@@ -80,7 +90,7 @@ function Index() {
           </div>
           {/* Floating product collage */}
           <div className="relative hidden h-[460px] md:block">
-            {sellers.slice(0, 5).map((p, i) => {
+            {heroImages.map((img, i) => {
               const positions = [
                 "top-0 left-10 w-44 rotate-[-8deg]",
                 "top-12 right-0 w-52 rotate-[6deg]",
@@ -89,8 +99,8 @@ function Index() {
                 "bottom-0 right-8 w-36 rotate-[10deg]",
               ];
               return (
-                <div key={p.id} className={`absolute ${positions[i]} rounded-2xl border border-white/20 bg-white p-2 shadow-2xl`}>
-                  <img src={p.image} alt={p.title} className="aspect-square w-full rounded-lg object-cover" />
+                <div key={i} className={`absolute ${positions[i]} rounded-2xl border border-white/20 bg-white p-2 shadow-2xl`}>
+                  <img src={img} alt="Featured product" className="aspect-square w-full rounded-lg object-cover" />
                 </div>
               );
             })}
@@ -172,17 +182,17 @@ function Index() {
       <section className="mx-auto max-w-7xl px-4 pb-14">
         <h2 className="mb-6 text-2xl font-extrabold tracking-tight md:text-3xl">Featured Collections</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          {[
+          {(customCollections.length > 0 ? customCollections.map((c) => ({ t: c.title, d: c.description, cat: c.category_slug, img: c.image_url })) : [
             { t: "Lithium Power Pack", d: "Cells, BMS & chargers", cat: "LITHIUM BATTERIES & ACCESSORIES" },
             { t: "Maker's Toolkit", d: "Repair tools & supplies", cat: "DIY REPAIR TOOLS" },
             { t: "Sensor Starter", d: "Wireless & signal modules", cat: "SENSOR & WIRELESS SIGNALS" },
-          ].map((col) => (
+          ].map((c) => ({ t: c.t, d: c.d, cat: c.cat, img: undefined as string | undefined }))).map((col) => (
             <Link
               key={col.t}
               to="/shop"
-              search={{ q: "", cat: slugify(col.cat) } as never}
+              search={{ q: "", cat: customCollections.length > 0 ? col.cat : slugify(col.cat) } as never}
               className="group relative flex h-44 flex-col justify-end overflow-hidden rounded-2xl border border-border p-5 text-primary-foreground shadow-[var(--shadow-card)] transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)]"
-              style={{ background: "var(--gradient-hero)" }}
+              style={col.img ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.45),rgba(0,0,0,0.55)), url(${col.img})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: "var(--gradient-hero)" }}
             >
               <div className="absolute inset-0 opacity-30 transition-opacity group-hover:opacity-50" style={{ background: "var(--gradient-accent)" }} />
               <div className="relative">
