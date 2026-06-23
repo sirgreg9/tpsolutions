@@ -1,10 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShoppingCart, MessageCircle, ShieldCheck, Truck, Headset, Star, Minus, Plus, ChevronRight, Pencil } from "lucide-react";
+import { ShoppingCart, MessageCircle, ShieldCheck, Truck, Headset, Star, Minus, Plus, ChevronRight } from "lucide-react";
 import { getProduct, related } from "@/lib/products";
 import { formatNaira, useCart, waLink } from "@/lib/cart";
 import { ProductCard } from "@/components/ProductCard";
-import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
@@ -42,7 +41,6 @@ function ProductPage() {
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const rel = related(p, 4);
-  const { canEdit } = useAuth();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-10">
@@ -73,18 +71,7 @@ function ProductPage() {
         {/* Info */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{p.category}</p>
-          <div className="mt-1 flex items-start justify-between gap-3">
-            <h1 className="text-2xl font-extrabold leading-tight tracking-tight md:text-3xl">{p.title}</h1>
-            {canEdit && (
-              <Link
-                to="/admin/products"
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-accent bg-accent/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-accent/20"
-                title={`Edit "${p.title}" in admin`}
-              >
-                <Pencil className="h-3.5 w-3.5" /> Update info
-              </Link>
-            )}
-          </div>
+          <h1 className="mt-1 text-2xl font-extrabold leading-tight tracking-tight md:text-3xl">{p.title}</h1>
           <div className="mt-2 flex items-center gap-2 text-sm">
             <div className="flex gap-0.5 text-accent">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}</div>
             <span className="text-muted-foreground">(124 reviews)</span>

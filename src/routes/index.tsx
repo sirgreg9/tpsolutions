@@ -6,7 +6,6 @@ import { bestSellers, categories, slugify } from "@/lib/products";
 import { waLink } from "@/lib/cart";
 import { useSettings } from "@/lib/settings";
 import { products as allProducts } from "@/lib/products";
-import { HomeSearch } from "@/components/HomeSearch";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -69,7 +68,6 @@ function Index() {
             <p className="mt-4 max-w-lg text-base text-primary-foreground/80 md:text-lg">
               Arduino boards, sensors, lithium batteries, BMS, resistors, repair tools & more — original parts delivered fast across Lagos & nationwide.
             </p>
-            <HomeSearch />
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 to="/shop"
