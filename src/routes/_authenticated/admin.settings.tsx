@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { products as allProducts } from "@/lib/products";
+import { formatNaira } from "@/lib/cart";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({ meta: [{ title: "Site settings — Admin" }] }),
@@ -119,9 +121,15 @@ function HomepageCard({ initial, onSaved }: { initial: HomepageSettings; onSaved
   return (
     <Card title="Homepage" description="Featured bestsellers, collections and hero images on the homepage.">
       <div className="space-y-5">
-        <Field label="Featured bestseller product IDs (comma or space separated). Leave empty to auto-pick.">
-          <Input value={v.bestseller_ids.join(", ")} onChange={(e) => setIds(e.target.value)} placeholder="e.g. 12, 87, 142" />
-        </Field>
+        <div>
+          <Label className="mb-1.5 block text-xs font-semibold">Featured bestsellers</Label>
+          <p className="mb-2 text-xs text-muted-foreground">Pick up to 8 products to highlight on the homepage. Leave empty to auto-pick.</p>
+          <FeaturedPicker ids={v.bestseller_ids} onChange={(ids) => setV({ ...v, bestseller_ids: ids })} />
+          <details className="mt-2">
+            <summary className="cursor-pointer text-xs text-muted-foreground">Or paste IDs manually</summary>
+            <Input className="mt-2" value={v.bestseller_ids.join(", ")} onChange={(e) => setIds(e.target.value)} placeholder="e.g. 12, 87, 142" />
+          </details>
+        </div>
         <Field label="Hero collage image URLs (one per line)">
           <Textarea rows={4} value={v.hero_images.join("\n")} onChange={(e) => setHero(e.target.value)} placeholder="https://…" />
         </Field>
@@ -148,6 +156,72 @@ function HomepageCard({ initial, onSaved }: { initial: HomepageSettings; onSaved
       </div>
       <SaveBar saving={saving} onClick={save} />
     </Card>
+  );
+}
+
+function FeaturedPicker({ ids, onChange }: { ids: number[]; onChange: (ids: number[]) => void }) {
+  const [q, setQ] = useState("");
+  const selected = ids
+    .map((id) => allProducts.find((p) => p.id === id))
+    .filter(Boolean) as typeof allProducts;
+  const results = q.trim()
+    ? allProducts
+        .filter((p) => !ids.includes(p.id))
+        .filter((p) => p.title.toLowerCase().includes(q.toLowerCase()) || p.category.toLowerCase().includes(q.toLowerCase()))
+        .slice(0, 8)
+    : [];
+  const add = (id: number) => { if (!ids.includes(id)) onChange([...ids, id]); setQ(""); };
+  const remove = (id: number) => onChange(ids.filter((x) => x !== id));
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= ids.length) return;
+    const next = [...ids];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products to feature…" />
+        {results.length > 0 && (
+          <div className="absolute left-0 right-0 top-full z-10 mt-1 max-h-72 overflow-auto rounded-lg border bg-popover shadow-xl">
+            {results.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => add(p.id)}
+                className="flex w-full items-center gap-3 border-b px-3 py-2 text-left text-sm last:border-0 hover:bg-muted"
+              >
+                <img src={p.image} alt="" className="h-9 w-9 rounded object-cover" />
+                <span className="flex-1 line-clamp-1">{p.title}</span>
+                <span className="text-xs text-muted-foreground">{formatNaira(p.price)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {selected.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No featured products yet.</p>
+      ) : (
+        <ul className="space-y-2">
+          {selected.map((p, i) => (
+            <li key={p.id} className="flex items-center gap-3 rounded-lg border bg-background p-2">
+              <span className="grid h-6 w-6 place-items-center rounded bg-muted text-[11px] font-bold">{i + 1}</span>
+              <img src={p.image} alt="" className="h-10 w-10 rounded object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{p.title}</p>
+                <p className="text-xs text-muted-foreground">{formatNaira(p.price)} · #{p.id}</p>
+              </div>
+              <div className="flex gap-1">
+                <Button type="button" size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0}>↑</Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === selected.length - 1}>↓</Button>
+                <Button type="button" size="icon" variant="ghost" onClick={() => remove(p.id)}><Trash2 className="h-4 w-4" /></Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
