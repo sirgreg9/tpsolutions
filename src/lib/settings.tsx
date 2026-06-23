@@ -85,7 +85,8 @@ export function useSettings() {
 export async function saveSetting<K extends keyof SettingsMap>(key: K, value: SettingsMap[K]) {
   const { error } = await supabase
     .from("site_settings")
-    .upsert({ key, value: value as unknown as Record<string, unknown> }, { onConflict: "key" });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    .upsert({ key, value: value as any }, { onConflict: "key" });
   if (error) throw error;
   await loadAll();
 }
