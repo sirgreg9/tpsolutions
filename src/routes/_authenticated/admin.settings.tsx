@@ -106,8 +106,6 @@ function HomepageCard({ initial, onSaved }: { initial: HomepageSettings; onSaved
     finally { setSaving(false); }
   };
 
-  const setIds = (s: string) =>
-    setV({ ...v, bestseller_ids: s.split(/[,\s]+/).filter(Boolean).map((x) => Number(x)).filter((n) => Number.isFinite(n)) });
   const setHero = (s: string) =>
     setV({ ...v, hero_images: s.split(/\n+/).map((x) => x.trim()).filter(Boolean) });
 
