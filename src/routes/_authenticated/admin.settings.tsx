@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { products as allProducts } from "@/lib/products";
+import { formatNaira } from "@/lib/cart";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   head: () => ({ meta: [{ title: "Site settings — Admin" }] }),
@@ -119,9 +121,14 @@ function HomepageCard({ initial, onSaved }: { initial: HomepageSettings; onSaved
   return (
     <Card title="Homepage" description="Featured bestsellers, collections and hero images on the homepage.">
       <div className="space-y-5">
-        <Field label="Featured bestseller product IDs (comma or space separated). Leave empty to auto-pick.">
-          <Input value={v.bestseller_ids.join(", ")} onChange={(e) => setIds(e.target.value)} placeholder="e.g. 12, 87, 142" />
-        </Field>
+        <div>
+          <Label className="mb-1.5 block text-xs font-semibold">Featured bestsellers (pick up to 8 — shown on homepage)</Label>
+          <FeaturedPicker
+            selected={v.bestseller_ids}
+            onChange={(ids) => setV({ ...v, bestseller_ids: ids })}
+          />
+          <p className="mt-2 text-[11px] text-muted-foreground">Leave empty to auto-pick bestsellers.</p>
+        </div>
         <Field label="Hero collage image URLs (one per line)">
           <Textarea rows={4} value={v.hero_images.join("\n")} onChange={(e) => setHero(e.target.value)} placeholder="https://…" />
         </Field>
@@ -148,6 +155,61 @@ function HomepageCard({ initial, onSaved }: { initial: HomepageSettings; onSaved
       </div>
       <SaveBar saving={saving} onClick={save} />
     </Card>
+  );
+}
+
+function FeaturedPicker({ selected, onChange }: { selected: number[]; onChange: (ids: number[]) => void }) {
+  const [q, setQ] = useState("");
+  const term = q.trim().toLowerCase();
+  const matches = term
+    ? allProducts.filter((p) => p.title.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)).slice(0, 30)
+    : allProducts.slice(0, 20);
+  const toggle = (id: number) => {
+    if (selected.includes(id)) onChange(selected.filter((x) => x !== id));
+    else if (selected.length < 8) onChange([...selected, id]);
+    else toast.error("You can feature up to 8 products.");
+  };
+  const chosen = selected
+    .map((id) => allProducts.find((p) => p.id === id))
+    .filter(Boolean) as typeof allProducts;
+  return (
+    <div className="space-y-3 rounded-lg border bg-background p-3">
+      {chosen.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {chosen.map((p) => (
+            <span key={p.id} className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-xs font-medium">
+              <img src={p.image} alt="" className="h-4 w-4 rounded object-cover" />
+              <span className="max-w-[180px] truncate">{p.title}</span>
+              <button type="button" className="ml-0.5 text-muted-foreground hover:text-destructive" onClick={() => toggle(p.id)} aria-label="Remove">×</button>
+            </span>
+          ))}
+        </div>
+      )}
+      <Input placeholder="Search products to feature…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <ul className="max-h-64 divide-y overflow-y-auto rounded border">
+        {matches.map((p) => {
+          const isOn = selected.includes(p.id);
+          return (
+            <li key={p.id}>
+              <button
+                type="button"
+                onClick={() => toggle(p.id)}
+                className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-secondary/50 ${isOn ? "bg-accent/10" : ""}`}
+              >
+                <input type="checkbox" readOnly checked={isOn} className="h-4 w-4" />
+                <img src={p.image} alt="" className="h-9 w-9 rounded object-cover" />
+                <span className="flex-1">
+                  <span className="block truncate font-medium">{p.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{p.category}</span>
+                </span>
+                <span className="text-xs font-semibold">{formatNaira(p.price)}</span>
+              </button>
+            </li>
+          );
+        })}
+        {matches.length === 0 && <li className="px-3 py-6 text-center text-xs text-muted-foreground">No products match "{q}".</li>}
+      </ul>
+    </div>
   );
 }
 
