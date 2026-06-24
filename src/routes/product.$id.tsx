@@ -1,9 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShoppingCart, MessageCircle, ShieldCheck, Truck, Headset, Star, Minus, Plus, ChevronRight } from "lucide-react";
+import { ShoppingCart, MessageCircle, ShieldCheck, Truck, Headset, Star, Minus, Plus, ChevronRight, Pencil } from "lucide-react";
 import { getProduct, related } from "@/lib/products";
 import { formatNaira, useCart, waLink } from "@/lib/cart";
 import { ProductCard } from "@/components/ProductCard";
+import { useAuth } from "@/lib/auth";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { slugify } from "@/lib/products";
 
 export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
@@ -41,9 +46,61 @@ function ProductPage() {
   const { add } = useCart();
   const [qty, setQty] = useState(1);
   const rel = related(p, 4);
+  const { isStaff } = useAuth();
+  const nav = useNavigate();
+  const [opening, setOpening] = useState(false);
+
+  async function openInAdmin() {
+    setOpening(true);
+    try {
+      const { data } = await supabase
+        .from("products")
+        .select("id")
+        .eq("legacy_id", p.id)
+        .maybeSingle();
+      let id = data?.id as string | undefined;
+      if (!id) {
+        const { data: created, error } = await supabase
+          .from("products")
+          .insert({
+            legacy_id: p.id,
+            title: p.title,
+            slug: `${slugify(p.title)}-${p.id}`.slice(0, 200),
+            description: p.description,
+            price: p.price,
+            condition: p.condition,
+            location: p.location,
+            primary_image: p.image,
+            status: "active",
+            stock: 1,
+          })
+          .select("id")
+          .single();
+        if (error) throw error;
+        id = created.id;
+        toast.success("Product imported to admin — opening editor…");
+      }
+      nav({ to: "/admin/products/$id" as never, params: { id } as never });
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setOpening(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-10">
+      {isStaff && (
+        <div className="mb-3 flex justify-end">
+          <button
+            onClick={openInAdmin}
+            disabled={opening}
+            className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-bold text-accent-foreground hover:bg-accent/20 disabled:opacity-60"
+          >
+            <Pencil className="h-3.5 w-3.5" /> {opening ? "Opening…" : "Update product info"}
+          </button>
+        </div>
+      )}
       <nav className="mb-4 flex items-center gap-1 text-xs text-muted-foreground">
         <Link to="/" className="hover:text-primary">Home</Link>
         <ChevronRight className="h-3 w-3" />

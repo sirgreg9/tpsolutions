@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, Cpu, BatteryFull, Radio, Wrench, Zap, ShieldCheck, Truck, Headset, MessageCircle, Star, Package } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowRight, Cpu, BatteryFull, Radio, Wrench, Zap, ShieldCheck, Truck, Headset, MessageCircle, Star, Package, Search } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { bestSellers, categories, slugify } from "@/lib/products";
 import { waLink } from "@/lib/cart";
@@ -32,6 +32,15 @@ const CATEGORY_ICONS: Record<string, typeof Cpu> = {
 
 function Index() {
   const { branding, homepage } = useSettings();
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(false);
+  const samples = ["3s BMS", "18650 cells", "bulk convert", "Arduino Uno", "solar charge controller", "soldering iron"];
+  const submitSearch = (term: string) => {
+    const value = term.trim();
+    if (!value) return;
+    navigate({ to: "/shop", search: { q: value, cat: "" } as never });
+  };
   const featured = homepage.bestseller_ids
     .map((id) => allProducts.find((p) => p.id === id))
     .filter(Boolean) as ReturnType<typeof bestSellers>;
@@ -68,7 +77,52 @@ function Index() {
             <p className="mt-4 max-w-lg text-base text-primary-foreground/80 md:text-lg">
               Arduino boards, sensors, lithium batteries, BMS, resistors, repair tools & more — original parts delivered fast across Lagos & nationwide.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            {/* Hero search */}
+            <div className="mt-6 max-w-lg">
+              <form
+                onSubmit={(e) => { e.preventDefault(); submitSearch(q); }}
+                className="relative"
+              >
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-primary/60" />
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setTimeout(() => setFocused(false), 150)}
+                  placeholder="Search components, batteries, sensors…"
+                  className="h-12 w-full rounded-full border border-white/15 bg-white/10 pl-12 pr-28 text-sm text-primary-foreground placeholder:text-primary-foreground/60 outline-none backdrop-blur focus:border-accent focus:bg-white/15"
+                  aria-label="Search products"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-foreground hover:bg-accent/90"
+                >
+                  Search
+                </button>
+                {focused && (
+                  <div className="absolute left-0 right-0 top-full z-20 mt-2 rounded-2xl border border-border bg-card p-3 text-foreground shadow-xl">
+                    <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      e.g: 3s BMS, 18650 cells, bulk convert
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {samples.map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onMouseDown={(e) => { e.preventDefault(); setQ(s); submitSearch(s); }}
+                          className="rounded-full border border-border bg-secondary px-3 py-1.5 text-xs font-medium hover:border-accent hover:text-accent-foreground"
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+
+            {/* CTAs */}
+            <div className="mt-5 flex flex-wrap gap-3">
               <Link
                 to="/shop"
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--whatsapp)] px-7 py-3.5 text-sm font-bold text-white shadow-lg ring-2 ring-white/30 transition-transform hover:scale-105"
