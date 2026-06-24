@@ -77,9 +77,6 @@ function Index() {
             <p className="mt-4 max-w-lg text-base text-primary-foreground/80 md:text-lg">
               Arduino boards, sensors, lithium batteries, BMS, resistors, repair tools & more — original parts delivered fast across Lagos & nationwide.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-            </div>
-
             {/* Hero search */}
             <div className="mt-6 max-w-lg">
               <form
