@@ -18,9 +18,18 @@ export function ProductCard({ p }: { p: Product }) {
         ) : (
           <div className="grid h-full w-full place-items-center text-muted-foreground">No image</div>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-accent/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-foreground">
-          In Stock
-        </span>
+        {(() => {
+          const s = p.stock ?? 0;
+          return s > 0 ? (
+            <span className="absolute left-2 top-2 rounded-full bg-accent/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-foreground">
+              {s} in stock
+            </span>
+          ) : (
+            <span className="absolute left-2 top-2 rounded-full bg-destructive/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-destructive-foreground">
+              Out of stock
+            </span>
+          );
+        })()}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-3">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{p.category}</p>
