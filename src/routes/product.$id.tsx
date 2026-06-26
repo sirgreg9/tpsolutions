@@ -114,7 +114,9 @@ function ProductPage() {
         <div className="space-y-3">
           <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
             <img src={p.image} alt={p.title} className="h-full w-full object-cover" />
-            <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-xs font-bold uppercase text-accent-foreground">In Stock</span>
+            <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-bold uppercase ${((p.stock ?? 0) > 0) ? "bg-accent text-accent-foreground" : "bg-destructive text-destructive-foreground"}`}>
+              {(p.stock ?? 0) > 0 ? `${p.stock} in stock` : "Out of stock"}
+            </span>
           </div>
           <div className="grid grid-cols-4 gap-2">
             {[0, 1, 2, 3].map((i) => (
