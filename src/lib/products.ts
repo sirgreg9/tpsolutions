@@ -9,9 +9,10 @@ export type Product = {
   condition: string;
   location: string;
   image: string;
+  stock?: number;
 };
 
-export const products = data as Product[];
+export const products = (data as Product[]).map((p) => ({ ...p, stock: p.stock ?? 20 }));
 
 export const categories = Array.from(
   products.reduce((m, p) => m.set(p.category, (m.get(p.category) ?? 0) + 1), new Map<string, number>()).entries(),
