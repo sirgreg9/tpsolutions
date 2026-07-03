@@ -1,0 +1,1 @@
+UPDATE auth.users SET email_confirmed_at = now() WHERE id = '966b6c38-5919-424e-a460-1fa9e5b4cf41' AND email_confirmed_at IS NULL;
