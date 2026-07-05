@@ -134,6 +134,24 @@ export type Database = {
         }
         Relationships: []
       }
+      mobile_stack_check: {
+        Row: {
+          created_at: string | null
+          id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          status: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
