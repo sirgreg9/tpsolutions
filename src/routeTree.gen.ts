@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SystemTestRouteImport } from './routes/system-test'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as FaqsRouteImport } from './routes/faqs'
@@ -32,6 +33,11 @@ import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminAnalyticsRouteImport } from './routes/_authenticated/admin.analytics'
 import { Route as AuthenticatedAdminProductsIdRouteImport } from './routes/_authenticated/admin.products.$id'
 
+const SystemTestRoute = SystemTestRouteImport.update({
+  id: '/system-test',
+  path: '/system-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
@@ -159,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/faqs': typeof FaqsRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
+  '/system-test': typeof SystemTestRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/product/$id': typeof ProductIdRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/faqs': typeof FaqsRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
+  '/system-test': typeof SystemTestRoute
   '/account': typeof AuthenticatedAccountRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/faqs': typeof FaqsRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
+  '/system-test': typeof SystemTestRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/product/$id': typeof ProductIdRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/services'
     | '/shop'
+    | '/system-test'
     | '/account'
     | '/admin'
     | '/product/$id'
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/services'
     | '/shop'
+    | '/system-test'
     | '/account'
     | '/product/$id'
     | '/admin/analytics'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/services'
     | '/shop'
+    | '/system-test'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/product/$id'
@@ -302,11 +314,19 @@ export interface RootRouteChildren {
   FaqsRoute: typeof FaqsRoute
   ServicesRoute: typeof ServicesRoute
   ShopRoute: typeof ShopRoute
+  SystemTestRoute: typeof SystemTestRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/system-test': {
+      id: '/system-test'
+      path: '/system-test'
+      fullPath: '/system-test'
+      preLoaderRoute: typeof SystemTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shop': {
       id: '/shop'
       path: '/shop'
@@ -527,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqsRoute: FaqsRoute,
   ServicesRoute: ServicesRoute,
   ShopRoute: ShopRoute,
+  SystemTestRoute: SystemTestRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport
