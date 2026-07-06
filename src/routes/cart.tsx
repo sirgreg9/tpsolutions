@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, MessageCircle, ShoppingBag } from "lucide-react";
-import { formatNaira, useCart, waLink } from "@/lib/cart";
+import { formatNaira, incrementCouponUse, useCart, waLink } from "@/lib/cart";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CouponInput } from "@/components/CouponInput";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({ meta: [{ title: "Your Cart — EmacJr Electronics" }] }),
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { items, setQty, remove, total, clear } = useCart();
+  const { items, setQty, remove, total, clear, coupon, finalTotal } = useCart();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -32,7 +33,7 @@ function CartPage() {
 
   const waMsg = `Hi EmacJr, I'd like to order:\n\n${items
     .map((i) => `• ${i.title} × ${i.qty} = ${formatNaira(i.qty * i.price)}`)
-    .join("\n")}\n\nTotal: ${formatNaira(total)}`;
+    .join("\n")}${coupon ? `\n\nCoupon: ${coupon.code} (−${formatNaira(total - finalTotal)})` : ""}\n\nTotal: ${formatNaira(finalTotal)}`;
 
   async function checkout() {
     if (!name.trim() || !phone.trim()) {
@@ -49,22 +50,23 @@ function CartPage() {
       }
       const { data: { user } } = await supabase.auth.getUser();
       const { data: order } = await supabase.from("orders").insert({
-        customer_id: customerId, user_id: user?.id ?? null, total, status: "whatsapp_sent", channel: "whatsapp",
+        customer_id: customerId, user_id: user?.id ?? null, total: finalTotal, status: "whatsapp_sent", channel: "whatsapp",
       }).select("id").single();
       if (order) {
         await supabase.from("order_items").insert(items.map((i) => ({
           order_id: order.id, legacy_product_id: i.id, title: i.title,
           unit_price: i.price, quantity: i.qty, subtotal: i.price * i.qty,
         })));
+        if (coupon) await incrementCouponUse(coupon.coupon_id);
       }
       if (existing) {
         await supabase.from("customers").update({
           total_orders: (existing.total_orders ?? 0) + 1,
-          total_spent: Number(existing.total_spent ?? 0) + total,
+          total_spent: Number(existing.total_spent ?? 0) + finalTotal,
           full_name: name,
         }).eq("id", existing.id);
       } else if (customerId) {
-        await supabase.from("customers").update({ total_orders: 1, total_spent: total }).eq("id", customerId);
+        await supabase.from("customers").update({ total_orders: 1, total_spent: finalTotal }).eq("id", customerId);
       }
     } catch (e) { console.error(e); }
     setSubmitting(false);
@@ -100,13 +102,8 @@ function CartPage() {
 
         <aside className="h-fit rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-card)] md:sticky md:top-24">
           <h2 className="text-lg font-bold">Order Summary</h2>
-          <dl className="mt-4 space-y-2 text-sm">
-            <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{formatNaira(total)}</dd></div>
-            <div className="flex justify-between"><dt>Delivery</dt><dd className="text-muted-foreground">Calculated on WhatsApp</dd></div>
-          </dl>
-          <div className="mt-4 flex justify-between border-t border-border pt-4 text-base font-extrabold">
-            <span>Total</span><span className="text-primary">{formatNaira(total)}</span>
-          </div>
+          <div className="mt-4"><CouponInput /></div>
+          <p className="mt-2 text-xs text-muted-foreground">Delivery calculated on WhatsApp.</p>
           <div className="mt-5 space-y-3">
             <div><Label className="text-xs">Your name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" /></div>
             <div><Label className="text-xs">Phone (WhatsApp)</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234..." /></div>
