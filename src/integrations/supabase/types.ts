@@ -629,7 +629,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_coupon_use: { Args: { _coupon_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "editor" | "viewer"
