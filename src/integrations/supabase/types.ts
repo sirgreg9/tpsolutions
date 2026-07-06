@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          changed_at: string | null
+          changed_by: string | null
+          field_changed: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+          record_id: string
+          table_name: string
+        }
+        Insert: {
+          action: string
+          changed_at?: string | null
+          changed_by?: string | null
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          record_id: string
+          table_name: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string | null
+          changed_by?: string | null
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          record_id?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -41,6 +77,86 @@ export type Database = {
           slug?: string
           sort_order?: number
           updated_at?: string
+        }
+        Relationships: []
+      }
+      category_attributes: {
+        Row: {
+          category_id: string
+          created_at: string
+          id: string
+          name: string
+          options: Json | null
+          sort_order: number
+          type: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          id?: string
+          name: string
+          options?: Json | null
+          sort_order?: number
+          type?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          options?: Json | null
+          sort_order?: number
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_attributes_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coupons: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          discount_type: string
+          discount_value: number
+          ends_at: string | null
+          id: string
+          max_uses: number | null
+          min_order_value: number
+          starts_at: string | null
+          uses_count: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          discount_type?: string
+          discount_value: number
+          ends_at?: string | null
+          id?: string
+          max_uses?: number | null
+          min_order_value?: number
+          starts_at?: string | null
+          uses_count?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          discount_type?: string
+          discount_value?: number
+          ends_at?: string | null
+          id?: string
+          max_uses?: number | null
+          min_order_value?: number
+          starts_at?: string | null
+          uses_count?: number
         }
         Relationships: []
       }
@@ -361,6 +477,7 @@ export type Database = {
       }
       products: {
         Row: {
+          attributes: Json
           category_id: string | null
           compare_at_price: number | null
           condition: string | null
@@ -371,8 +488,11 @@ export type Database = {
           id: string
           legacy_id: number | null
           location: string | null
+          low_stock_threshold: number
           price: number
           primary_image: string | null
+          sale_ends_at: string | null
+          sale_price: number | null
           slug: string
           status: string
           stock: number
@@ -380,6 +500,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          attributes?: Json
           category_id?: string | null
           compare_at_price?: number | null
           condition?: string | null
@@ -390,8 +511,11 @@ export type Database = {
           id?: string
           legacy_id?: number | null
           location?: string | null
+          low_stock_threshold?: number
           price?: number
           primary_image?: string | null
+          sale_ends_at?: string | null
+          sale_price?: number | null
           slug: string
           status?: string
           stock?: number
@@ -399,6 +523,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attributes?: Json
           category_id?: string | null
           compare_at_price?: number | null
           condition?: string | null
@@ -409,8 +534,11 @@ export type Database = {
           id?: string
           legacy_id?: number | null
           location?: string | null
+          low_stock_threshold?: number
           price?: number
           primary_image?: string | null
+          sale_ends_at?: string | null
+          sale_price?: number | null
           slug?: string
           status?: string
           stock?: number
