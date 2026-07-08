@@ -9,6 +9,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { slugify } from "@/lib/products";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/product/$id")({
   loader: ({ params }) => {
@@ -49,6 +50,33 @@ function ProductPage() {
   const { isStaff } = useAuth();
   const nav = useNavigate();
   const [opening, setOpening] = useState(false);
+
+  const { data: dbProduct } = useQuery({
+    queryKey: ["product-db", p.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("products")
+        .select("attributes, sale_price, sale_ends_at")
+        .eq("legacy_id", p.id)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const attributes = (dbProduct?.attributes && typeof dbProduct.attributes === "object" && !Array.isArray(dbProduct.attributes))
+    ? (dbProduct.attributes as Record<string, string | number>)
+    : null;
+  const attrEntries = attributes ? Object.entries(attributes).filter(([, v]) => v !== null && v !== "") : [];
+
+  const saleActive =
+    !!dbProduct?.sale_price &&
+    Number(dbProduct.sale_price) > 0 &&
+    Number(dbProduct.sale_price) < p.price &&
+    (!dbProduct.sale_ends_at || new Date(dbProduct.sale_ends_at).getTime() > Date.now());
+  const displayPrice = saleActive ? Number(dbProduct!.sale_price) : p.price;
+  const saleEndsLabel = saleActive && dbProduct?.sale_ends_at
+    ? new Date(dbProduct.sale_ends_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })
+    : null;
 
   async function openInAdmin() {
     setOpening(true);
@@ -137,12 +165,42 @@ function ProductPage() {
           </div>
 
           <div className="mt-5 flex items-baseline gap-3">
-            <span className="text-4xl font-black text-primary">{formatNaira(p.price)}</span>
-            <span className="text-sm text-muted-foreground line-through">{formatNaira(Math.round(p.price * 1.2))}</span>
-            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs font-bold text-primary">Save 17%</span>
+            <span className="text-4xl font-black text-primary">{formatNaira(displayPrice)}</span>
+            {saleActive ? (
+              <>
+                <span className="text-sm text-muted-foreground line-through">{formatNaira(p.price)}</span>
+                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs font-bold text-primary">
+                  Save {Math.round(((p.price - displayPrice) / p.price) * 100)}%
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-sm text-muted-foreground line-through">{formatNaira(Math.round(p.price * 1.2))}</span>
+                <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs font-bold text-primary">Save 17%</span>
+              </>
+            )}
           </div>
+          {saleEndsLabel && (
+            <p className="mt-1 text-xs font-semibold text-[var(--whatsapp)]">Sale ends {saleEndsLabel}</p>
+          )}
 
           <p className="mt-4 text-sm leading-relaxed text-foreground/80">{p.description}</p>
+
+          {attrEntries.length > 0 && (
+            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+              <h3 className="border-b border-border bg-secondary/40 px-4 py-2 text-sm font-bold uppercase tracking-wider">
+                Technical Specifications
+              </h3>
+              <dl className="divide-y divide-border text-sm">
+                {attrEntries.map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 px-4 py-2.5">
+                    <dt className="font-semibold text-muted-foreground">{k}</dt>
+                    <dd className="text-right font-medium text-foreground">{String(v)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
 
           {/* Qty + actions */}
           <div className="mt-6 flex items-center gap-3">
