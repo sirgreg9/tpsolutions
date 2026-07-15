@@ -37,43 +37,6 @@ function CartPage() {
     .map((i) => `• ${i.title} × ${i.qty} = ${formatNaira(i.qty * i.price)}`)
     .join("\n")}${coupon ? `\n\nCoupon: ${coupon.code} (−${formatNaira(total - finalTotal)})` : ""}\n\nTotal: ${formatNaira(finalTotal)}`;
 
-  async function upsertCustomerAndOrder(paymentStatus: "unpaid" | "pending", txRef: string | null, orderStatus: string, channel: string) {
-    const { data: existing } = await supabase.from("customers").select("id, total_orders, total_spent").eq("phone", phone).maybeSingle();
-    let customerId = existing?.id as string | undefined;
-    if (!customerId) {
-      const { data: ins } = await supabase.from("customers").insert({ full_name: name, phone }).select("id").single();
-      customerId = ins?.id;
-    }
-    const { data: { user } } = await supabase.auth.getUser();
-    const { data: order, error: orderErr } = await supabase.from("orders").insert({
-      customer_id: customerId,
-      user_id: user?.id ?? null,
-      total: finalTotal,
-      status: orderStatus,
-      channel,
-      payment_status: paymentStatus,
-      payment_reference: txRef,
-    }).select("id, order_number").single();
-    if (orderErr) throw orderErr;
-    if (order) {
-      await supabase.from("order_items").insert(items.map((i) => ({
-        order_id: order.id, legacy_product_id: i.id, title: i.title,
-        unit_price: i.price, quantity: i.qty, subtotal: i.price * i.qty,
-      })));
-      if (coupon) await incrementCouponUse(coupon.coupon_id);
-    }
-    if (existing) {
-      await supabase.from("customers").update({
-        total_orders: (existing.total_orders ?? 0) + 1,
-        total_spent: Number(existing.total_spent ?? 0) + finalTotal,
-        full_name: name,
-      }).eq("id", existing.id);
-    } else if (customerId) {
-      await supabase.from("customers").update({ total_orders: 1, total_spent: finalTotal }).eq("id", customerId);
-    }
-    return order;
-  }
-
   async function checkout() {
     if (!name.trim() || !phone.trim()) {
       window.open(waLink(waMsg), "_blank");
@@ -81,7 +44,23 @@ function CartPage() {
     }
     setSubmitting(true);
     try {
-      await upsertCustomerAndOrder("unpaid", null, "new", "whatsapp");
+      const { data: existing } = await supabase.from("customers").select("id, total_orders, total_spent").eq("phone", phone).maybeSingle();
+      let customerId = existing?.id as string | undefined;
+      if (!customerId) {
+        const { data: ins } = await supabase.from("customers").insert({ full_name: name, phone }).select("id").single();
+        customerId = ins?.id;
+      }
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data: order } = await supabase.from("orders").insert({
+        customer_id: customerId, user_id: user?.id ?? null, total: finalTotal, status: "new", channel: "whatsapp", payment_status: "unpaid",
+      }).select("id").single();
+      if (order) {
+        await supabase.from("order_items").insert(items.map((i) => ({
+          order_id: order.id, legacy_product_id: i.id, title: i.title,
+          unit_price: i.price, quantity: i.qty, subtotal: i.price * i.qty,
+        })));
+        if (coupon) await incrementCouponUse(coupon.coupon_id);
+      }
     } catch (e) { console.error(e); }
     setSubmitting(false);
     window.open(waLink(waMsg), "_blank");
@@ -97,8 +76,6 @@ function CartPage() {
     setPayLoading(true);
     try {
       const txRef = `EMJ-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-      await upsertCustomerAndOrder("unpaid", txRef, "new", "web");
-
       const { data, error } = await supabase.functions.invoke("initiate-flutterwave-payment", {
         body: {
           amount: finalTotal,
@@ -106,6 +83,8 @@ function CartPage() {
           phone,
           tx_ref: txRef,
           redirect_origin: window.location.origin,
+          items: items.map((i) => ({ legacy_id: i.id, title: i.title, price: i.price, qty: i.qty })),
+          coupon_id: coupon?.coupon_id ?? null,
         },
       });
       if (error || !data?.link) {
