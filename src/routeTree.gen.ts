@@ -21,6 +21,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as CheckoutVerifyRouteImport } from './routes/checkout.verify'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -90,6 +91,11 @@ const IndexRoute = IndexRouteImport.update({
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutVerifyRoute = CheckoutVerifyRouteImport.update({
+  id: '/checkout/verify',
+  path: '/checkout/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/system-test': typeof SystemTestRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/checkout/verify': typeof CheckoutVerifyRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
@@ -191,6 +198,7 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/system-test': typeof SystemTestRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/checkout/verify': typeof CheckoutVerifyRoute
   '/product/$id': typeof ProductIdRoute
   '/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/admin/customers': typeof AuthenticatedAdminCustomersRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/system-test': typeof SystemTestRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/checkout/verify': typeof CheckoutVerifyRoute
   '/product/$id': typeof ProductIdRoute
   '/_authenticated/admin/analytics': typeof AuthenticatedAdminAnalyticsRoute
   '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/system-test'
     | '/account'
     | '/admin'
+    | '/checkout/verify'
     | '/product/$id'
     | '/admin/analytics'
     | '/admin/customers'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/shop'
     | '/system-test'
     | '/account'
+    | '/checkout/verify'
     | '/product/$id'
     | '/admin/analytics'
     | '/admin/customers'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/system-test'
     | '/_authenticated/account'
     | '/_authenticated/admin'
+    | '/checkout/verify'
     | '/product/$id'
     | '/_authenticated/admin/analytics'
     | '/_authenticated/admin/customers'
@@ -315,6 +327,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   ShopRoute: typeof ShopRoute
   SystemTestRoute: typeof SystemTestRoute
+  CheckoutVerifyRoute: typeof CheckoutVerifyRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
@@ -402,6 +415,13 @@ declare module '@tanstack/react-router' {
       path: '/product/$id'
       fullPath: '/product/$id'
       preLoaderRoute: typeof ProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/verify': {
+      id: '/checkout/verify'
+      path: '/checkout/verify'
+      fullPath: '/checkout/verify'
+      preLoaderRoute: typeof CheckoutVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -548,6 +568,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   ShopRoute: ShopRoute,
   SystemTestRoute: SystemTestRoute,
+  CheckoutVerifyRoute: CheckoutVerifyRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport
