@@ -324,9 +324,13 @@ export type Database = {
           channel: string
           created_at: string
           customer_id: string | null
+          flw_transaction_id: string | null
           id: string
           notes: string | null
           order_number: string
+          payment_method: string | null
+          payment_reference: string | null
+          payment_status: string
           status: string
           total: number
           updated_at: string
@@ -336,9 +340,13 @@ export type Database = {
           channel?: string
           created_at?: string
           customer_id?: string | null
+          flw_transaction_id?: string | null
           id?: string
           notes?: string | null
           order_number?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
           status?: string
           total?: number
           updated_at?: string
@@ -348,9 +356,13 @@ export type Database = {
           channel?: string
           created_at?: string
           customer_id?: string | null
+          flw_transaction_id?: string | null
           id?: string
           notes?: string | null
           order_number?: string
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_status?: string
           status?: string
           total?: number
           updated_at?: string

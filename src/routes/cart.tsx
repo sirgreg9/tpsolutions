@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Minus, Plus, Trash2, MessageCircle, ShoppingBag } from "lucide-react";
+import { Minus, Plus, Trash2, MessageCircle, ShoppingBag, CreditCard } from "lucide-react";
 import { formatNaira, incrementCouponUse, useCart, waLink } from "@/lib/cart";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,6 +17,8 @@ function CartPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [payLoading, setPayLoading] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
 
   if (items.length === 0) {
     return (
@@ -50,7 +52,7 @@ function CartPage() {
       }
       const { data: { user } } = await supabase.auth.getUser();
       const { data: order } = await supabase.from("orders").insert({
-        customer_id: customerId, user_id: user?.id ?? null, total: finalTotal, status: "whatsapp_sent", channel: "whatsapp",
+        customer_id: customerId, user_id: user?.id ?? null, total: finalTotal, status: "new", channel: "whatsapp", payment_status: "unpaid",
       }).select("id").single();
       if (order) {
         await supabase.from("order_items").insert(items.map((i) => ({
@@ -59,19 +61,44 @@ function CartPage() {
         })));
         if (coupon) await incrementCouponUse(coupon.coupon_id);
       }
-      if (existing) {
-        await supabase.from("customers").update({
-          total_orders: (existing.total_orders ?? 0) + 1,
-          total_spent: Number(existing.total_spent ?? 0) + finalTotal,
-          full_name: name,
-        }).eq("id", existing.id);
-      } else if (customerId) {
-        await supabase.from("customers").update({ total_orders: 1, total_spent: finalTotal }).eq("id", customerId);
-      }
     } catch (e) { console.error(e); }
     setSubmitting(false);
     window.open(waLink(waMsg), "_blank");
     clear();
+  }
+
+  async function payWithFlutterwave() {
+    setPayError(null);
+    if (!name.trim() || !phone.trim()) {
+      setPayError("Enter your name and phone number to pay.");
+      return;
+    }
+    setPayLoading(true);
+    try {
+      const txRef = `EMJ-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      const { data, error } = await supabase.functions.invoke("initiate-flutterwave-payment", {
+        body: {
+          amount: finalTotal,
+          name,
+          phone,
+          tx_ref: txRef,
+          redirect_origin: window.location.origin,
+          items: items.map((i) => ({ legacy_id: i.id, title: i.title, price: i.price, qty: i.qty })),
+          coupon_id: coupon?.coupon_id ?? null,
+        },
+      });
+      if (error || !data?.link) {
+        console.error("initiate error", error, data);
+        setPayError("Could not start payment. Please try again or use WhatsApp.");
+        setPayLoading(false);
+        return;
+      }
+      window.location.href = data.link as string;
+    } catch (e) {
+      console.error(e);
+      setPayError("Something went wrong. Please try again.");
+      setPayLoading(false);
+    }
   }
 
   return (
@@ -108,12 +135,24 @@ function CartPage() {
             <div><Label className="text-xs">Your name</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" /></div>
             <div><Label className="text-xs">Phone (WhatsApp)</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234..." /></div>
             <button
+              onClick={payWithFlutterwave}
+              disabled={payLoading}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-md disabled:opacity-60"
+            >
+              <CreditCard className="h-4 w-4" /> {payLoading ? "Starting payment…" : "Pay with Flutterwave"}
+            </button>
+            {payError && <p className="text-xs text-destructive">{payError}</p>}
+            <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+            </div>
+            <button
               onClick={checkout}
               disabled={submitting}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--whatsapp)] px-5 py-3 text-sm font-bold text-white shadow-md disabled:opacity-60"
             >
               <MessageCircle className="h-4 w-4" /> {submitting ? "Saving…" : "Checkout via WhatsApp"}
             </button>
+            <p className="text-[11px] text-muted-foreground text-center">Pay online now, or arrange payment via WhatsApp.</p>
           </div>
           <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-destructive">Clear cart</button>
         </aside>
