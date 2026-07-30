@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SystemTestRouteImport } from './routes/system-test'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CartRouteImport } from './routes/cart'
@@ -47,6 +48,11 @@ const ShopRoute = ShopRouteImport.update({
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliciesRoute = PoliciesRouteImport.update({
+  id: '/policies',
+  path: '/policies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqsRoute = FaqsRouteImport.update({
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
+  '/policies': typeof PoliciesRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
   '/system-test': typeof SystemTestRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
+  '/policies': typeof PoliciesRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
   '/system-test': typeof SystemTestRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
   '/faqs': typeof FaqsRoute
+  '/policies': typeof PoliciesRoute
   '/services': typeof ServicesRoute
   '/shop': typeof ShopRoute
   '/system-test': typeof SystemTestRoute
@@ -247,6 +256,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/faqs'
+    | '/policies'
     | '/services'
     | '/shop'
     | '/system-test'
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/faqs'
+    | '/policies'
     | '/services'
     | '/shop'
     | '/system-test'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/contact'
     | '/faqs'
+    | '/policies'
     | '/services'
     | '/shop'
     | '/system-test'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
   FaqsRoute: typeof FaqsRoute
+  PoliciesRoute: typeof PoliciesRoute
   ServicesRoute: typeof ServicesRoute
   ShopRoute: typeof ShopRoute
   SystemTestRoute: typeof SystemTestRoute
@@ -352,6 +365,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/policies': {
+      id: '/policies'
+      path: '/policies'
+      fullPath: '/policies'
+      preLoaderRoute: typeof PoliciesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faqs': {
@@ -565,6 +585,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
   FaqsRoute: FaqsRoute,
+  PoliciesRoute: PoliciesRoute,
   ServicesRoute: ServicesRoute,
   ShopRoute: ShopRoute,
   SystemTestRoute: SystemTestRoute,
@@ -574,13 +595,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

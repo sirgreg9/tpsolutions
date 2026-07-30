@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useSettings } from "@/lib/settings";
 
 export const Route = createFileRoute("/faqs")({
   head: () => ({
@@ -10,9 +11,7 @@ export const Route = createFileRoute("/faqs")({
   component: FAQs,
 });
 
-const faqs = [
-  { q: "How long does delivery take?", a: "Lagos: 24–48 hours. Nationwide: 2–5 business days via GIG, FedEx or our trusted dispatch riders." },
-  { q: "What payment methods do you accept?", a: "Card, bank transfer (Paystack & Flutterwave), and WhatsApp invoice. Pay-on-delivery is available within selected Lagos zones." },
+const staticFaqs = [
   { q: "Are your components original?", a: "Yes. Every component is sourced from verified suppliers and inspected before shipping. Sensitive items are bench-tested." },
   { q: "Do you offer warranty?", a: "Yes — 7 days replacement on most items, up to 30 days for selected modules. Check the product page for details." },
   { q: "Do you do bulk pricing?", a: "Absolutely. Message us on WhatsApp with your list — we offer special rates for installers, resellers and schools." },
@@ -21,6 +20,18 @@ const faqs = [
 ];
 
 function FAQs() {
+  const { shipping } = useSettings();
+  const faqs = [
+    {
+      q: "How long does delivery take?",
+      a: `Lagos: ${shipping.lagos_delivery}. Nationwide: ${shipping.nationwide_delivery}.`,
+    },
+    {
+      q: "What payment methods do you accept?",
+      a: `We accept: ${shipping.payment_methods.join("; ")}.`,
+    },
+    ...staticFaqs,
+  ];
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-4xl font-extrabold tracking-tight md:text-5xl">Frequently Asked Questions</h1>
