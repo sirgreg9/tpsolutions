@@ -4,7 +4,8 @@ import { waLink } from "@/lib/cart";
 import { useSettings } from "@/lib/settings";
 
 export function SiteFooter() {
-  const { branding, contact } = useSettings();
+  const { branding, contact, shipping } = useSettings();
+  const payments = shipping.payment_methods.join(" · ");
   return (
     <footer className="mt-20 bg-primary text-primary-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4">
@@ -32,6 +33,7 @@ export function SiteFooter() {
             <li><Link to="/about">About Us</Link></li>
             <li><Link to="/contact">Contact</Link></li>
             <li><Link to="/faqs">FAQs</Link></li>
+            <li><Link to="/policies">Policies</Link></li>
           </ul>
         </div>
 
@@ -60,7 +62,8 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-white/5 px-4 py-5 text-center text-xs text-primary-foreground/50">
-        © {new Date().getFullYear()} {branding.site_name}{branding.partner_note ? ` — ${branding.partner_note}` : ""}. Delivery across Nigeria. Paystack & Flutterwave accepted.
+        © {new Date().getFullYear()} {branding.site_name}{branding.partner_note ? ` — ${branding.partner_note}` : ""}. Delivery across Nigeria.
+        {payments ? ` Payment: ${payments}.` : ""}
         {" • "}WhatsApp: +{contact.whatsapp}
       </div>
     </footer>

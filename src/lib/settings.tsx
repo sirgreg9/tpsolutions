@@ -20,6 +20,28 @@ export type HomepageSettings = {
   hero_images: string[];
 };
 
+export type AboutFeature = { title: string; description: string };
+export type AboutPageSettings = {
+  headline: string;
+  intro: string;
+  stat_customers: string;
+  stat_products: string;
+  stat_categories: string;
+  features: AboutFeature[];
+};
+export type ShippingPolicySettings = {
+  lagos_delivery: string;
+  nationwide_delivery: string;
+  payment_methods: string[];
+  warranty_text: string;
+  bulk_note: string;
+};
+export type LegalTermsSettings = {
+  terms_content: string;
+  privacy_content: string;
+  last_updated: string;
+};
+
 export const DEFAULT_BRANDING: BrandingSettings = {
   site_name: "TechPriority Solutions",
   tagline: "Serving Lagos engineers since 2024",
@@ -37,11 +59,42 @@ export const DEFAULT_HOMEPAGE: HomepageSettings = {
   collections: [],
   hero_images: [],
 };
+export const DEFAULT_ABOUT: AboutPageSettings = {
+  headline: "Powering Nigeria's makers, one component at a time.",
+  intro:
+    "EmacJr Electronics is a Lagos-based supplier of original electronic components, lithium batteries, BMS protection boards, sensors, Arduino modules and DIY repair tools. We serve engineers, students, solar installers, e-bike builders and hobbyists across Nigeria — combining wholesale pricing with the personal touch of WhatsApp service.",
+  stat_customers: "5,000+",
+  stat_products: "231",
+  stat_categories: "16",
+  features: [
+    { title: "Original, tested parts", description: "We source directly from verified suppliers and bench-test sensitive items before they ship." },
+    { title: "Fast delivery", description: "24–48hr delivery in Lagos. 2–5 days nationwide via trusted dispatch partners." },
+    { title: "Real technical support", description: "Chat directly with a technician on WhatsApp — get help choosing parts for your build." },
+    { title: "Bulk-friendly", description: "Special pricing for installers, resellers and educational institutions." },
+  ],
+};
+export const DEFAULT_SHIPPING: ShippingPolicySettings = {
+  lagos_delivery: "24–48 hours",
+  nationwide_delivery: "2–5 business days via GIG, FedEx or trusted dispatch riders",
+  payment_methods: ["WhatsApp order + bank transfer", "Flutterwave (card/bank, test mode)"],
+  warranty_text: "7 days replacement on most items, up to 30 days for selected modules. Check the product page for details.",
+  bulk_note: "Special rates available for installers, resellers and schools — message us on WhatsApp with your list.",
+};
+export const DEFAULT_LEGAL: LegalTermsSettings = {
+  terms_content:
+    "By ordering from TechPriority Solutions / EmacJr Electronics, you agree to the following: all sales are subject to product availability; prices are subject to change without notice; items are inspected before dispatch but buyers should verify compatibility before use, especially for sensitive electronic components.",
+  privacy_content:
+    "We collect only the information needed to fulfil your order (name, phone, delivery address). We do not sell customer data to third parties. Order history is retained for warranty and support purposes.",
+  last_updated: "2026-07-30",
+};
 
 type SettingsMap = {
   branding: BrandingSettings;
   contact: ContactSettings;
   homepage: HomepageSettings;
+  about_page: AboutPageSettings;
+  shipping_policy: ShippingPolicySettings;
+  legal_terms: LegalTermsSettings;
 };
 
 let cache: Partial<SettingsMap> = {};
@@ -78,6 +131,9 @@ export function useSettings() {
     branding: { ...DEFAULT_BRANDING, ...(cache.branding ?? {}) },
     contact: { ...DEFAULT_CONTACT, ...(cache.contact ?? {}) },
     homepage: { ...DEFAULT_HOMEPAGE, ...(cache.homepage ?? {}) },
+    about: { ...DEFAULT_ABOUT, ...(cache.about_page ?? {}) },
+    shipping: { ...DEFAULT_SHIPPING, ...(cache.shipping_policy ?? {}) },
+    legal: { ...DEFAULT_LEGAL, ...(cache.legal_terms ?? {}) },
     refresh: loadAll,
   };
 }
